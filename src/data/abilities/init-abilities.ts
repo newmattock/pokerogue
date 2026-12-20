@@ -1980,7 +1980,6 @@ export function initAbilities() {
           && move.category === MoveCategory.STATUS
           && ![MoveTarget.ENEMY_SIDE, MoveTarget.BOTH_SIDES, MoveTarget.USER_SIDE].includes(move.moveTarget),
       )
-      .edgeCase() // Heal Bell should not cure the status of a Pokemon with Good As Gold
       .ignorable()
       .build(),
     new AbBuilder(AbilityId.VESSEL_OF_RUIN, 9) //

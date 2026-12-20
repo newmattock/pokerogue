@@ -90,4 +90,26 @@ describe("Moves - Heal Bell", () => {
     expect(rightPlayer).toHaveStatusEffect(StatusEffect.BURN);
     expect(partyPokemon).toHaveStatusEffect(StatusEffect.NONE);
   });
+
+  it("should not cure status effect of allies ON FIELD with Good as Gold, should still cure the user and allies in party", async () => {
+    game.override.ability(AbilityId.GOOD_AS_GOLD);
+    await game.classicMode.startBattle(SpeciesId.RATTATA, SpeciesId.RATTATA, SpeciesId.RATTATA);
+    const [leftPlayer, rightPlayer, partyPokemon] = game.scene.getPlayerParty();
+
+    vi.spyOn(leftPlayer, "resetStatus");
+    vi.spyOn(rightPlayer, "resetStatus");
+    vi.spyOn(partyPokemon, "resetStatus");
+
+    game.move.select(MoveId.HEAL_BELL, 0);
+    game.move.select(MoveId.SPLASH, 1);
+    await game.toNextTurn();
+
+    expect(leftPlayer.resetStatus).toHaveBeenCalledOnce();
+    expect(rightPlayer.resetStatus).toHaveBeenCalledTimes(0);
+    expect(partyPokemon.resetStatus).toHaveBeenCalledOnce();
+
+    expect(leftPlayer).toHaveStatusEffect(StatusEffect.NONE);
+    expect(rightPlayer).toHaveStatusEffect(StatusEffect.BURN);
+    expect(partyPokemon).toHaveStatusEffect(StatusEffect.NONE);
+  });
 });

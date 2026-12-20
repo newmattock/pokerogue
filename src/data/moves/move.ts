@@ -2622,14 +2622,14 @@ export class HealOnAllyAttr extends HealAttr {
 export class PartyStatusCureAttr extends MoveEffectAttr {
   /** Message to display after using move */
   private readonly message: string | null;
-  /** Skips mons with this ability, ie. Soundproof */
-  private readonly abilityCondition: AbilityId;
+  /** Skips on-field allies with any of these abilities, e.g. Soundproof */
+  private readonly abilityConditions: readonly AbilityId[];
 
-  constructor(message: string | null, abilityCondition: AbilityId) {
+  constructor(message: string | null, ...abilityConditions: AbilityId[]) {
     super();
 
     this.message = message;
-    this.abilityCondition = abilityCondition;
+    this.abilityConditions = abilityConditions;
   }
 
   //The same as MoveEffectAttr.canApply, except it doesn't check for the target's HP.
@@ -2666,22 +2666,20 @@ export class PartyStatusCureAttr extends MoveEffectAttr {
       // user always cures its own status, regardless of ability
       pokemon.resetStatus(false);
       pokemon.updateInfo();
-    } else if (pokemon.hasAbility(this.abilityCondition)) {
-      // TODO: Ability displays should be handled by the ability
-      globalScene.phaseManager.queueAbilityDisplay(
-        pokemon,
-        pokemon.getPassiveAbility()?.id === this.abilityCondition,
-        true,
-      );
-      globalScene.phaseManager.queueAbilityDisplay(
-        pokemon,
-        pokemon.getPassiveAbility()?.id === this.abilityCondition,
-        false,
-      );
-    } else {
+      return;
+    }
+
+    const blockingAbility = this.abilityConditions.find(ability => pokemon.hasAbility(ability));
+    if (blockingAbility === undefined) {
       pokemon.resetStatus();
       pokemon.updateInfo();
+      return;
     }
+
+    // TODO: Ability displays should be handled by the ability
+    const isPassive = pokemon.getPassiveAbility()?.id === blockingAbility;
+    globalScene.phaseManager.queueAbilityDisplay(pokemon, isPassive, true);
+    globalScene.phaseManager.queueAbilityDisplay(pokemon, isPassive, false);
   }
 }
 
@@ -10091,7 +10089,7 @@ export function initMoves() {
       .condition(userSleptOrComatoseCondition, 3)
       .target(MoveTarget.NEAR_ENEMY),
     new StatusMove(MoveId.HEAL_BELL, PokemonType.NORMAL, -1, 5, -1, 0, 2)
-      .attr(PartyStatusCureAttr, i18next.t("moveTriggers:bellChimed"), AbilityId.SOUNDPROOF)
+      .attr(PartyStatusCureAttr, i18next.t("moveTriggers:bellChimed"), AbilityId.SOUNDPROOF, AbilityId.GOOD_AS_GOLD)
       .soundBased()
       .target(MoveTarget.PARTY),
     new AttackMove(MoveId.RETURN, PokemonType.NORMAL, MoveCategory.PHYSICAL, -1, 100, 20, -1, 0, 2) //

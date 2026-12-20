@@ -104,8 +104,7 @@ describe("Abilities - Good As Gold", () => {
     expect(game.scene.getPlayerField()[1]).not.toHaveBattlerTag(BattlerTagType.HELPING_HAND);
   });
 
-  // TODO: re-enable when heal bell is fixed
-  it.todo("should block the ally's heal bell, but only if the good as gold user is on the field", async () => {
+  it("should block the ally's heal bell, but only if the good as gold user is on the field", async () => {
     game.override.battleStyle("double").statusEffect(StatusEffect.BURN);
     await game.classicMode.startBattle(SpeciesId.MILOTIC, SpeciesId.FEEBAS, SpeciesId.ABRA);
     const [milotic, feebas, abra] = game.scene.getPlayerParty();
